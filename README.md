@@ -1,0 +1,25 @@
+# Key signature finder
+
+A small tool for preparing a music lesson or checking a practice note. Choose a major key, a relative minor or the number of sharps or flats. All three selectors address the same set of 15 signatures.
+
+[Open the finder on CopySprig](https://copysprig.com/music-symbols/#key-cards) · [Get the offline HTML file](https://github.com/ariel-hi/music-key-cards/raw/refs/heads/main/index.html)
+
+## Try it
+
+Pick **3 flats**. You can copy a single line or the full card.
+
+```text
+3 flats · B♭ E♭ A♭
+E♭ major · E♭ F G A♭ B♭ C D E♭
+C natural minor · C D E♭ F G A♭ B♭ C
+```
+
+The first row follows signature order. The other lines run from tonic to octave. The minor line uses natural minor. For example, a raised leading tone in harmonic minor would be written separately.
+
+## Run locally
+
+Save index.html and open it in a browser. All the code and styles are in that single file. No server, internet connection, libraries, account, analytics or browser storage required. If the browser blocks clipboard writing, the requested text appears selected for manual copying.
+
+Run `node --test test.mjs` with Node.js 20 or later to check all signatures, scale spellings and copy behavior. The tests use no packages.
+
+Made by [CopySprig](https://copysprig.com/music-symbols/) at Edamame Makers with AI assistance. The MIT license covers the files here. CopySprig's separate site and branding are outside this repository.

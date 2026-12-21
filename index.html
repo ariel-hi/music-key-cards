@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Find a relative minor, check a key signature or copy the notes of a scale. Works offline.">
+<title>Key signature finder</title>
+<style>
+html { color-scheme: light; }
+body { margin: 0; padding: 0 16px; color: #27133f; background: #f2ebff; font: 1rem/1.5 system-ui,sans-serif; }
+main { max-width: 800px; margin: 0 auto; }
+#key-cards {
+  --kc-ink: #27133f;
+  margin: 32px auto;
+  max-width: 800px;
+  padding: clamp(14px, 3vw, 28px);
+  color: var(--kc-ink);
+  background: #fff;
+  border: 2px solid var(--kc-ink);
+  border-radius: 24px;
+  box-shadow: 5px 5px var(--kc-ink);
+  scroll-margin-top: 16px;
+  font: 1rem/1.45 var(--sans, system-ui, sans-serif);
+}
+#key-cards, #key-cards * { box-sizing: border-box; }
+#key-cards[hidden], #key-cards [hidden] { display: none; }
+#key-cards h1 { font: 700 clamp(1.55rem, 4vw, 2.15rem)/1.08 var(--display, system-ui, sans-serif); margin: 0; }
+#key-cards .kc-lead { margin: 8px 0 18px; }
+#key-cards .kc-controls { display: grid; gap: 12px; grid-template-columns: 1fr 1fr 1.25fr; margin-bottom: 18px; }
+#key-cards label { display: grid; align-content: end; gap: 5px; font-size: .9rem; font-weight: 700; min-width: 0; }
+#key-cards :is(select,button,textarea) {
+  border: 2px solid var(--kc-ink);
+  border-radius: 13px;
+  padding: 7px 12px;
+  background: #fff;
+  min-height: 44px;
+  color: var(--kc-ink);
+  font: inherit;
+}
+#key-cards :is(select,textarea) { min-width: 0; width: 100%; font-size: 1rem; }
+#key-cards :is(select,button) { cursor: pointer; }
+#key-cards button { min-width: 60px; font-weight: 700; }
+#key-cards :is(select,button,textarea):focus-visible { outline: 3px solid #6231c9; outline-offset: 3px; }
+#key-cards .kc-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 12px 15px;
+  border-radius: 16px;
+  background: #ffd4e9;
+}
+#key-cards .kc-line + .kc-line { background: #e9ddff; }
+#key-cards .kc-line + .kc-line + .kc-line { background: #d9ff95; }
+#key-cards strong { display: block; font-size: .9rem; }
+#key-cards .kc-line span { font: 600 clamp(1.12rem, 3vw, 1.46rem)/1.42 'Segoe UI', sans-serif; word-spacing: .18em; overflow-wrap: anywhere; }
+#key-cards .kc-action { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 14px; margin-top: 16px; }
+#key-cards .kc-action button { background: var(--kc-ink); color: #fff; }
+#key-cards button:hover { background: #6231c9; color: #fff; }
+#key-cards .kc-note { color: #514164; font-size: .94rem; margin: 14px 0 0; }
+#key-cards .kc-read { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 620px) {
+  #key-cards .kc-controls { grid-template-columns: 1fr 1fr; gap: 9px; }
+  #key-cards .kc-controls label:last-child { grid-column: 1 / -1; }
+  #key-cards .kc-action button { width: 100%; }
+  #key-cards .kc-line { padding: 10px; }
+  #key-cards .kc-line button { padding-inline: 8px; }
+  #key-cards select { padding-inline: 7px; }
+}
+@media (max-width: 375px) {
+  #key-cards .kc-line span { word-spacing: .08em; }
+}
+</style>
+</head>
+<body>
+<main>
+<section id="key-cards" aria-labelledby="kc-title" hidden>
+  <h1 id="kc-title">Key signature finder</h1>
+  <p class="kc-lead">Pick a key or count the sharps or flats on your sheet music. The other two fields update together.</p>
+  <div class="kc-controls">
+    <label>Major key<select id="kc-major"></select></label>
+    <label>Relative minor<select id="kc-minor"></select></label>
+    <label>Key signature<select id="kc-signature"></select></label>
+  </div>
+  <div id="kc-spoken" class="kc-read" aria-live="polite" aria-atomic="true"></div>
+  <div class="kc-line">
+    <div aria-hidden="true"><strong>Signature order</strong><span id="kc-signs"></span></div>
+    <button type="button" aria-label="Copy key signature" data-kc-copy="0">Copy</button>
+  </div>
+  <div class="kc-line">
+    <div aria-hidden="true"><strong id="kc-major-label"></strong><span id="kc-major-line"></span></div>
+    <button type="button" aria-label="Copy major scale" data-kc-copy="1">Copy</button>
+  </div>
+  <div class="kc-line">
+    <div aria-hidden="true"><strong id="kc-minor-label"></strong><span id="kc-minor-line"></span></div>
+    <button type="button" aria-label="Copy natural minor scale" data-kc-copy="2">Copy</button>
+  </div>
+  <div class="kc-action">
+    <button type="button" data-kc-copy="all">Copy practice card</button>
+    <span role="status" id="kc-status"></span>
+  </div>
+  <textarea id="kc-manual" aria-label="Practice text to copy" rows="4" readonly hidden></textarea>
+  <p class="kc-note">Both scales use the same notes. Start on the sixth note of the major scale to play its relative natural minor.</p>
+</section>
+<noscript>Enable JavaScript to change keys. A major and F-sharp minor share three sharps, F♯ C♯ G♯.</noscript>
+</main>
+<script>
+// Key cards. All calculations and interaction stay in this document.
+const letters = 'CDEFGAB';
+function keyCard(fifths) {
+  if (!Number.isInteger(fifths) || Math.abs(fifths) > 7) throw new RangeError('Use -7 through 7.');
+  const count = Math.abs(fifths);
+  const order = (fifths < 0 ? 'BEADGCF' : 'FCGDAEB').slice(0, count);
+  const mark = fifths < 0 ? '♭' : '♯';
+  const spell = letter => letter + (order.includes(letter) ? mark : '');
+  const scale = offset => Array.from({length: 8}, (_, i) =>
+    spell(letters[(4 * fifths + 28 + offset + i) % 7]));
+  const major = scale(0);
+  const minor = scale(5);
+  const changes = Array.from(order, spell);
+  const signature = count ? count + (fifths < 0 ? ' flat' : ' sharp') + (count > 1 ? 's' : '') : 'No sharps or flats';
+  const lines = [
+    signature + (count ? ' · ' + changes.join(' ') : ''),
+    major[0] + ' major · ' + major.join(' '),
+    minor[0] + ' natural minor · ' + minor.join(' ')
+  ];
+  return {major, minor, signature, changes, lines};
+}
+
+const spoken = text => text.replaceAll('♭', ' flat').replaceAll('♯', ' sharp');
+const clipboardWrite = async text => {
+  await navigator.clipboard.writeText(text);
+  return 'clipboard';
+};
+
+function mountKeyCards(root, write = clipboardWrite) {
+  const get = id => root.querySelector('#kc-' + id);
+  const selects = ['major', 'minor', 'signature'].map(get);
+  const [signature, major, minor] = ['signs', 'major-line', 'minor-line'].map(get);
+  const message = get('status'), manual = get('manual');
+  let revision = 0, card;
+  function render(value) {
+    revision++;
+    manual.hidden = true;
+    manual.value = '';
+    message.textContent = '';
+    card = keyCard(Number(value));
+    for (const control of selects) control.value = String(value);
+    signature.textContent = card.changes.join('  ') || 'No sharps or flats';
+    major.textContent = card.major.join('  ');
+    minor.textContent = card.minor.join('  ');
+    get('major-label').textContent = card.major[0] + ' major';
+    get('minor-label').textContent = card.minor[0] + ' natural minor';
+    get('spoken').textContent = spoken(card.lines.join('. '));
+  }
+  const cards = Array.from({length: 15}, (_, i) => ({value: i - 7, ...keyCard(i - 7)}));
+  const names = [c => spoken(c.major[0]), c => spoken(c.minor[0]), c => c.signature];
+  selects.forEach((control, index) => {
+    const list = [...cards];
+    if (index < 2) list.sort((a, b) => names[index](a).localeCompare(names[index](b), 'en'));
+    for (const entry of list) {
+      const option = root.ownerDocument.createElement('option');
+      option.value = String(entry.value);
+      option.textContent = names[index](entry);
+      control.appendChild(option);
+    }
+    control.addEventListener('change', () => render(control.value));
+  });
+  root.querySelectorAll('[data-kc-copy]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const part = button.dataset.kcCopy;
+      const output = part === 'all' ? card.lines.join('\n') : card.lines[Number(part)];
+      const current = ++revision;
+      manual.hidden = true;
+      message.textContent = '';
+      let result;
+      try { result = await write(output); } catch { result = 'manual'; }
+      if (current !== revision) return;
+      if (result === 'clipboard' || result === 'selection') {
+        message.textContent = part === 'all' ? 'Card copied.' : 'Line copied.';
+      } else {
+        manual.value = output;
+        manual.hidden = false;
+        manual.focus();
+        manual.select();
+        message.textContent = 'Select the text and use your device’s copy command.';
+      }
+    });
+  });
+  render(3);
+  root.hidden = false;
+}
+mountKeyCards(document.querySelector('#key-cards'));
+</script>
+</body>
+</html>
