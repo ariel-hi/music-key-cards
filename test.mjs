@@ -45,7 +45,8 @@ function editor(write) {
     };
   }
   const controls = Object.fromEntries(['major','minor','signature','signs','major-line','minor-line',
-    'status','manual','major-label','minor-label','spoken'].map(name => [name, node()]));
+    'status','manual','major-label','minor-label','spoken',
+    'start','turn','exit','progress','question','answer','quiz','finder'].map(name => [name, node()]));
   const buttons = ['0','1','2','all'].map(k=>({...node(), dataset:{kcCopy:k}}));
   const root = {hidden:true, ownerDocument:{createElement: node}, querySelector: id=>controls[id.slice(4)],
     querySelectorAll: selector=>selector==='[data-kc-copy]'?buttons:[]};
@@ -96,4 +97,68 @@ test('blocked copies are selectable and late completions cannot confirm the wron
   const denied = editor(()=>{throw Error('Denied');});
   await denied.buttons[1].click();
   assert.equal(denied.controls.manual.value,'A major · A B C♯ D E F♯ G♯ A');
+});
+
+test('a deck covers every signature once, conceals answers and returns to the chosen key', async () => {
+  const copies = [];
+  const {controls: c, buttons} = editor(async line => { copies.push(line); return 'clipboard'; });
+  c.major.value = '-5';
+  c.major.change();
+  c.start.click();
+  assert.ok(c.finder.hidden && !c.quiz.hidden && c.turn.focused);
+  let previous = keyCard(-5).signature;
+  for (let round = 0; round < 2; round++) {
+    const seen = new Set();
+    assert.notEqual(c.question.textContent, previous);
+    for (let i = 1; i <= 15; i++) {
+      assert.equal(c.progress.textContent, 'Card ' + i + ' of 15');
+      assert.equal(c.turn.textContent, 'Reveal answer');
+      assert.ok(c.answer.hidden && c.manual.hidden);
+      assert.equal(c.spoken.textContent, '');
+      assert.equal(c.status.textContent, '');
+      await buttons[3].click();
+      assert.equal(copies.length, 15 * round + i - 1);
+      previous = c.question.textContent;
+      seen.add(previous);
+      c.turn.click();
+      assert.equal(c.answer.hidden, false);
+      const expected = keyCard(Number(c.signature.value));
+      assert.equal(expected.signature, previous);
+      assert.equal(c.spoken.textContent, spoken(expected.lines.join('. ')));
+      await buttons[3].click();
+      assert.equal(copies.at(-1), expected.lines.join('\n'));
+      assert.equal(c.turn.textContent, i === 15 ? 'Shuffle again' : 'Next card');
+      c.turn.click();
+    }
+    assert.equal(seen.size, 15);
+  }
+  c.exit.click();
+  assert.ok(c.quiz.hidden && !c.finder.hidden && !c.answer.hidden && c.start.focused);
+  assert.equal(c.major.value, '-5');
+  assert.equal(c.spoken.textContent, spoken(keyCard(-5).lines.join('. ')));
+});
+
+test('changing practice cards clears a blocked selection and ignores pending writes', async () => {
+  let finish;
+  const {controls: c, buttons} = editor(() => new Promise(done => {finish = done;}));
+  const pending = buttons[3].click();
+  c.start.click();
+  finish('manual');
+  await pending;
+  assert.ok(c.manual.hidden);
+  c.turn.click();
+  const denied = buttons[0].click();
+  finish('manual');
+  await denied;
+  assert.ok(c.manual.selected && c.manual.value);
+  c.turn.click();
+  assert.ok(c.manual.hidden);
+  assert.equal(c.manual.value, '');
+  c.turn.click();
+  const late = buttons[3].click();
+  c.exit.click();
+  finish('clipboard');
+  await late;
+  assert.equal(c.status.textContent, '');
+  assert.equal(c.major.value, '3');
 });

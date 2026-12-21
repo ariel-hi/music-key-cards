@@ -1,14 +1,45 @@
 <!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Edamame Makers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Find a relative minor, check a key signature or copy the notes of a scale. Works offline.">
-<title>Key signature finder</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Find a relative minor, check both scales and practice 15 key signatures offline.">
+<meta name="sfwa:version" content="1.1.0">
+<meta name="sfwa:license" content="MIT">
+<meta name="sfwa:source" content="https://github.com/ariel-hi/music-key-cards">
+<link rel="icon" href="data:,">
+<title>Key signature finder and practice cards</title>
 <style>
 html { color-scheme: light; }
 body { margin: 0; padding: 0 16px; color: #27133f; background: #f2ebff; font: 1rem/1.5 system-ui,sans-serif; }
 main { max-width: 800px; margin: 0 auto; }
+footer { text-align: center; margin: 0 auto 32px; }
+footer a { color: #502591; text-underline-offset: 3px; }
 #key-cards {
   --kc-ink: #27133f;
   margin: 32px auto;
@@ -40,7 +71,7 @@ main { max-width: 800px; margin: 0 auto; }
 #key-cards :is(select,textarea) { min-width: 0; width: 100%; font-size: 1rem; }
 #key-cards :is(select,button) { cursor: pointer; }
 #key-cards button { min-width: 60px; font-weight: 700; }
-#key-cards :is(select,button,textarea):focus-visible { outline: 3px solid #6231c9; outline-offset: 3px; }
+#key-cards :is(select,button,textarea,a):focus-visible { outline: 3px solid #6231c9; outline-offset: 3px; }
 #key-cards .kc-line {
   display: flex;
   flex-wrap: wrap;
@@ -58,7 +89,13 @@ main { max-width: 800px; margin: 0 auto; }
 #key-cards .kc-line span { font: 600 clamp(1.12rem, 3vw, 1.46rem)/1.42 'Segoe UI', sans-serif; word-spacing: .18em; overflow-wrap: anywhere; }
 #key-cards .kc-action { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 14px; margin-top: 16px; }
 #key-cards .kc-action button { background: var(--kc-ink); color: #fff; }
-#key-cards button:hover { background: #6231c9; color: #fff; }
+#key-cards .kc-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 14px 0 18px; }
+#key-cards #kc-start, #key-cards #kc-turn { background: #d9ff95; color: var(--kc-ink); }
+#key-cards #kc-offline { color: #502591; text-underline-offset: 3px; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+#key-cards #kc-prompt { margin-top: 16px; border-radius: 16px; padding: 14px 16px; background: #e9ddff; }
+#key-cards #kc-prompt p { margin: 6px 0 0; }
+#key-cards #kc-question { font: 700 clamp(1.55rem, 4vw, 2rem)/1.16 var(--display, system-ui, sans-serif); }
+#key-cards #kc-start:hover, #key-cards #kc-turn:hover, #key-cards button:hover { background: #6231c9; color: #fff; }
 #key-cards .kc-note { color: #514164; font-size: .94rem; margin: 14px 0 0; }
 #key-cards .kc-read { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 620px) {
@@ -78,34 +115,53 @@ main { max-width: 800px; margin: 0 auto; }
 <main>
 <section id="key-cards" aria-labelledby="kc-title" hidden>
   <h1 id="kc-title">Key signature finder</h1>
-  <p class="kc-lead">Pick a key or count the sharps or flats on your sheet music. The other two fields update together.</p>
-  <div class="kc-controls">
-    <label>Major key<select id="kc-major"></select></label>
-    <label>Relative minor<select id="kc-minor"></select></label>
-    <label>Key signature<select id="kc-signature"></select></label>
+  <div id="kc-finder">
+    <p class="kc-lead">Pick a key or count the sharps or flats on your sheet music. The other two fields update together.</p>
+    <div class="kc-controls">
+      <label>Major key<select id="kc-major"></select></label>
+      <label>Relative minor<select id="kc-minor"></select></label>
+      <label>Key signature<select id="kc-signature"></select></label>
+    </div>
+    <div class="kc-tools">
+      <button type="button" id="kc-start">Practice 15 signatures</button>
+    </div>
+  </div>
+  <div id="kc-quiz" hidden>
+    <div id="kc-prompt" aria-live="polite" aria-atomic="true">
+      <strong id="kc-progress"></strong>
+      <p id="kc-question"></p>
+      <p>Which major key and relative minor share this signature?</p>
+    </div>
+    <div class="kc-tools">
+      <button id="kc-turn" type="button" aria-describedby="kc-prompt">Reveal answer</button>
+      <button id="kc-exit" type="button">Back to finder</button>
+    </div>
   </div>
   <div id="kc-spoken" class="kc-read" aria-live="polite" aria-atomic="true"></div>
-  <div class="kc-line">
-    <div aria-hidden="true"><strong>Signature order</strong><span id="kc-signs"></span></div>
-    <button type="button" aria-label="Copy key signature" data-kc-copy="0">Copy</button>
+  <div id="kc-answer">
+    <div class="kc-line">
+      <div aria-hidden="true"><strong>Signature order</strong><span id="kc-signs"></span></div>
+      <button type="button" aria-label="Copy key signature" data-kc-copy="0">Copy</button>
+    </div>
+    <div class="kc-line">
+      <div aria-hidden="true"><strong id="kc-major-label"></strong><span id="kc-major-line"></span></div>
+      <button type="button" aria-label="Copy major scale" data-kc-copy="1">Copy</button>
+    </div>
+    <div class="kc-line">
+      <div aria-hidden="true"><strong id="kc-minor-label"></strong><span id="kc-minor-line"></span></div>
+      <button type="button" aria-label="Copy natural minor scale" data-kc-copy="2">Copy</button>
+    </div>
+    <div class="kc-action">
+      <button type="button" data-kc-copy="all">Copy practice card</button>
+      <span role="status" id="kc-status"></span>
+    </div>
+    <textarea id="kc-manual" aria-label="Practice text to copy" rows="4" readonly hidden></textarea>
+    <p class="kc-note">Both scales use the same notes. Start on the sixth note of the major scale to play its relative natural minor.</p>
   </div>
-  <div class="kc-line">
-    <div aria-hidden="true"><strong id="kc-major-label"></strong><span id="kc-major-line"></span></div>
-    <button type="button" aria-label="Copy major scale" data-kc-copy="1">Copy</button>
-  </div>
-  <div class="kc-line">
-    <div aria-hidden="true"><strong id="kc-minor-label"></strong><span id="kc-minor-line"></span></div>
-    <button type="button" aria-label="Copy natural minor scale" data-kc-copy="2">Copy</button>
-  </div>
-  <div class="kc-action">
-    <button type="button" data-kc-copy="all">Copy practice card</button>
-    <span role="status" id="kc-status"></span>
-  </div>
-  <textarea id="kc-manual" aria-label="Practice text to copy" rows="4" readonly hidden></textarea>
-  <p class="kc-note">Both scales use the same notes. Start on the sixth note of the major scale to play its relative natural minor.</p>
 </section>
 <noscript>Enable JavaScript to change keys. A major and F-sharp minor share three sharps, F♯ C♯ G♯.</noscript>
 </main>
+<footer><a href="https://copysprig.com/music-symbols/#key-cards" rel="noreferrer">More music symbols on CopySprig</a></footer>
 <script>
 // Key cards. All calculations and interaction stay in this document.
 const letters = 'CDEFGAB';
@@ -141,11 +197,14 @@ function mountKeyCards(root, write = clipboardWrite) {
   const [signature, major, minor] = ['signs', 'major-line', 'minor-line'].map(get);
   const message = get('status'), manual = get('manual');
   let revision = 0, card;
-  function render(value) {
+  function resetOutput() {
     revision++;
     manual.hidden = true;
     manual.value = '';
     message.textContent = '';
+  }
+  function render(value) {
+    resetOutput();
     card = keyCard(Number(value));
     for (const control of selects) control.value = String(value);
     signature.textContent = card.changes.join('  ') || 'No sharps or flats';
@@ -168,8 +227,56 @@ function mountKeyCards(root, write = clipboardWrite) {
     }
     control.addEventListener('change', () => render(control.value));
   });
+  const finder = get('finder'), quiz = get('quiz'), answer = get('answer');
+  const start = get('start'), turn = get('turn');
+  let original, deck, index;
+  function promptCard() {
+    resetOutput();
+    answer.hidden = true;
+    get('spoken').textContent = '';
+    get('progress').textContent = 'Card ' + (index + 1) + ' of ' + deck.length;
+    get('question').textContent = deck[index].signature;
+    turn.textContent = 'Reveal answer';
+  }
+  function shuffle() {
+    deck = [...cards];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    // Don't give away the first answer with the card that was just visible.
+    if (String(deck[0].value) === selects[0].value) [deck[0], deck[1]] = [deck[1], deck[0]];
+    index = 0;
+    promptCard();
+  }
+  start.addEventListener('click', () => {
+    original = selects[0].value;
+    finder.hidden = true;
+    quiz.hidden = false;
+    shuffle();
+    turn.focus();
+  });
+  turn.addEventListener('click', () => {
+    if (answer.hidden) {
+      answer.hidden = false;
+      render(deck[index].value);
+      turn.textContent = index === deck.length - 1 ? 'Shuffle again' : 'Next card';
+    } else if (++index < deck.length) {
+      promptCard();
+    } else {
+      shuffle();
+    }
+  });
+  get('exit').addEventListener('click', () => {
+    quiz.hidden = true;
+    finder.hidden = false;
+    answer.hidden = false;
+    render(original);
+    start.focus();
+  });
   root.querySelectorAll('[data-kc-copy]').forEach(button => {
     button.addEventListener('click', async () => {
+      if (answer.hidden) return;
       const part = button.dataset.kcCopy;
       const output = part === 'all' ? card.lines.join('\n') : card.lines[Number(part)];
       const current = ++revision;
