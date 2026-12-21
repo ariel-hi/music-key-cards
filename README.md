@@ -2,7 +2,7 @@
 
 A small tool for preparing a music lesson or checking a practice note. Choose a major key, a relative minor or the number of sharps or flats. All three selectors address the same set of 15 signatures.
 
-[Open the finder on CopySprig](https://copysprig.com/music-symbols/#key-cards) · [Get the offline HTML file](https://github.com/ariel-hi/music-key-cards/raw/refs/heads/main/index.html)
+[Open the finder on CopySprig](https://copysprig.com/music-symbols/#key-cards) · [Get the offline HTML file](https://github.com/ariel-hi/music-key-cards/releases/download/v1.0.0/index.html)
 
 ## Try it
 
