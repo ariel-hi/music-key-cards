@@ -4,6 +4,10 @@ A small tool for preparing a music lesson or checking a practice note. Choose a 
 
 [Open the finder on CopySprig](https://copysprig.com/music-symbols/#key-cards) · [Get the offline HTML file](https://github.com/ariel-hi/music-key-cards/releases/download/v1.1.0/index.html)
 
+The same three flats appear in E♭ major and C minor. I’m Ariel from CopySprig. In the practice deck you can try naming both keys before revealing the scales.
+
+![Two views of the finder. Three flats give E-flat major and C natural minor. The five-sharp practice card reveals B major and G-sharp natural minor.](./key-signatures.jpg)
+
 ## Try it
 
 Pick **3 flats**. You can copy a single line or the full card.
