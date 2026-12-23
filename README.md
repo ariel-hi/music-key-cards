@@ -8,6 +8,18 @@ The same three flats appear in E♭ major and C minor. I’m Ariel from CopySpri
 
 ![Two views of the finder. Three flats give E-flat major and C natural minor. The five-sharp practice card reveals B major and G-sharp natural minor.](./key-signatures.jpg)
 
+## Give a student one question
+
+I made these three warm-ups for the [online finder](https://copysprig.com/music-symbols/#key-cards). Each opens on a treble staff with the scales hidden. Send just the question link, or pick the same signature in the offline file and cover the answers.
+
+| Ask before revealing the scales | Check together |
+| --- | --- |
+| [Which major and natural minor scales use only white keys?](https://copysprig.com/music-symbols/#quiz-none) | [C major and A natural minor](https://copysprig.com/music-symbols/#key-none) |
+| [Does the sharp on the top line affect the F in the bottom space?](https://copysprig.com/music-symbols/#quiz-1-sharp) | [Yes. Find F♯ in G major and E natural minor.](https://copysprig.com/music-symbols/#key-1-sharp) |
+| [Four flats. Which note is the sixth step of the major scale?](https://copysprig.com/music-symbols/#quiz-4-flats) | [F. Start there to turn A♭ major into F natural minor.](https://copysprig.com/music-symbols/#key-4-flats) |
+
+For a different pair, pick a signature online. **Copy quiz link** hides the answer and **Copy key link** shows it. The offline file works without these links.
+
 ## Try it
 
 Pick **3 flats**. You can copy a single line or the full card.
