@@ -8,6 +8,15 @@ The same three flats appear in E♭ major and C minor. I’m Ariel from CopySpri
 
 ![Two views of the finder. Three flats give E-flat major and C natural minor. The five-sharp practice card reveals B major and G-sharp natural minor.](./key-signatures.jpg)
 
+## Practice with sound in Anki
+
+The sharp on the top line also changes the F in the bottom space. I included that lower F in the [45-card Anki deck](https://github.com/ariel-hi/music-key-cards/releases/tag/treble-v1.0.0). Import **treble-practice.apkg** to study offline. Each answer includes audio and an optional link to both scales.
+
+* With **key_pair**, name the major key and relative minor before hearing the major scale.
+* With **single_note**, read the circled note before hearing the chord and note.
+
+[Open the same signature in your browser](https://copysprig.com/music-symbols/#key-1-sharp) to see where F sharp falls in G major and E natural minor.
+
 ## Give a student one question
 
 I made these three warm-ups for the [online finder](https://copysprig.com/music-symbols/#key-cards). Each opens on a treble staff with the scales hidden. Send just the question link, or pick the same signature in the offline file and cover the answers.
