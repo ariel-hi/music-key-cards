@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 
 const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const source = page.split('<script>')[1].split("mountKeyCards(document.querySelector")[0];
-const {keyCard, mountKeyCards, spoken} = runInNewContext(source + ';({keyCard, mountKeyCards, spoken})');
+const {keyCard, mountKeyCards, spoken, updateOnline} = runInNewContext(source + ';({keyCard, mountKeyCards, spoken, updateOnline})');
 
 const majorNames = 'C♭ G♭ D♭ A♭ E♭ B♭ F C G D A E B F♯ C♯'.split(' ');
 const minorNames = 'A♭ E♭ B♭ F C G D A E B F♯ C♯ G♯ D♯ A♯'.split(' ');
@@ -36,7 +36,7 @@ test('fifteen distinct key pairs, correctly spelled major and natural minor scal
   for (const v of [-8, 8, null, 0.5, '7', NaN]) assert.throws(()=>keyCard(v), /-7 through 7/);
 });
 
-function editor(write) {
+function editor(write, onCard) {
   function node() {
     return {
       options: [], addEventListener(event, fn) { this[event] = fn; },
@@ -50,7 +50,7 @@ function editor(write) {
   const buttons = ['0','1','2','all'].map(k=>({...node(), dataset:{kcCopy:k}}));
   const root = {hidden:true, ownerDocument:{createElement: node}, querySelector: id=>controls[id.slice(4)],
     querySelectorAll: selector=>selector==='[data-kc-copy]'?buttons:[]};
-  mountKeyCards(root, write);
+  mountKeyCards(root, write, onCard);
   return {root, controls, buttons};
 }
 
@@ -161,4 +161,25 @@ test('changing practice cards clears a blocked selection and ignores pending wri
   await late;
   assert.equal(c.status.textContent, '');
   assert.equal(c.major.value, '3');
+});
+
+test('links preserve the displayed key or question without including the rest of the deck',()=>{
+  const link={};
+  const {controls:c}=editor(undefined,(kind,n)=>updateOnline(link,kind,n));
+  const path='https://copysprig.com/music-symbols/#';
+  for(let i=-7;i<=7;i++){
+    c.signature.value=String(i);
+    c.signature.change();
+    const suffix=i<0?'flat':'sharp';
+    const slug=i===0?'none':Math.abs(i)+'-'+suffix+(Math.abs(i)===1?'':'s');
+    assert.equal(link.href,path+'key-'+slug);
+  }
+  c.start.click();
+  const question=link.href;
+  assert.ok(question.startsWith(path+'quiz-'));
+  c.turn.click();
+  assert.equal(link.href,question.replace('#quiz-','#key-'));
+  c.exit.click();
+  assert.equal(link.href,path+'key-7-sharps');
+  assert.match(page,/id="kc-online"[^>]*rel="noreferrer"/);
 });

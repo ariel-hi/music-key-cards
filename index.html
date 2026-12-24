@@ -29,7 +29,7 @@ SOFTWARE.
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="description" content="Find a relative minor, check both scales and practice 15 key signatures offline.">
-<meta name="sfwa:version" content="1.1.0">
+<meta name="sfwa:version" content="1.2.0">
 <meta name="sfwa:license" content="MIT">
 <meta name="sfwa:source" content="https://github.com/ariel-hi/music-key-cards">
 <link rel="icon" href="data:,">
@@ -39,7 +39,7 @@ html { color-scheme: light; }
 body { margin: 0; padding: 0 16px; color: #27133f; background: #f2ebff; font: 1rem/1.5 system-ui,sans-serif; }
 main { max-width: 800px; margin: 0 auto; }
 footer { text-align: center; margin: 0 auto 32px; }
-footer a { color: #502591; text-underline-offset: 3px; }
+footer a { display: inline-block; padding: 12px 6px; color: #502591; text-underline-offset: 3px; }
 #key-cards {
   --kc-ink: #27133f;
   margin: 32px auto;
@@ -161,7 +161,7 @@ footer a { color: #502591; text-underline-offset: 3px; }
 </section>
 <noscript>Enable JavaScript to change keys. A major and F-sharp minor share three sharps, F♯ C♯ G♯.</noscript>
 </main>
-<footer><a href="https://copysprig.com/music-symbols/#key-cards" rel="noreferrer">More music symbols on CopySprig</a></footer>
+<footer><a id="kc-online" href="https://copysprig.com/music-symbols/#key-cards" rel="noreferrer">More music symbols on CopySprig</a></footer>
 <script>
 // Key cards. All calculations and interaction stay in this document.
 const letters = 'CDEFGAB';
@@ -191,7 +191,7 @@ const clipboardWrite = async text => {
   return 'clipboard';
 };
 
-function mountKeyCards(root, write = clipboardWrite) {
+function mountKeyCards(root, write = clipboardWrite, onCard) {
   const get = id => root.querySelector('#kc-' + id);
   const selects = ['major', 'minor', 'signature'].map(get);
   const [signature, major, minor] = ['signs', 'major-line', 'minor-line'].map(get);
@@ -206,6 +206,7 @@ function mountKeyCards(root, write = clipboardWrite) {
   function render(value) {
     resetOutput();
     card = keyCard(Number(value));
+    onCard?.('key', Number(value));
     for (const control of selects) control.value = String(value);
     signature.textContent = card.changes.join('  ') || 'No sharps or flats';
     major.textContent = card.major.join('  ');
@@ -236,6 +237,7 @@ function mountKeyCards(root, write = clipboardWrite) {
     get('spoken').textContent = '';
     get('progress').textContent = 'Card ' + (index + 1) + ' of ' + deck.length;
     get('question').textContent = deck[index].signature;
+    onCard?.('quiz', deck[index].value);
     turn.textContent = 'Reveal answer';
   }
   function shuffle() {
@@ -299,7 +301,14 @@ function mountKeyCards(root, write = clipboardWrite) {
   render(3);
   root.hidden = false;
 }
-mountKeyCards(document.querySelector('#key-cards'));
+// Only a fixed signature and mode travel in the fragment, never the practice history.
+function updateOnline(link, kind, value) {
+  const slug = value === 0 ? 'none' : keyCard(value).signature.replace(' ', '-');
+  link.href = 'https://copysprig.com/music-symbols/#' + kind + '-' + slug;
+  link.textContent = kind === 'quiz' ? 'Open this question on CopySprig' : 'See this key on the staff at CopySprig';
+}
+mountKeyCards(document.querySelector('#key-cards'), undefined, (kind, value) =>
+  updateOnline(document.querySelector('#kc-online'), kind, value));
 </script>
 </body>
 </html>

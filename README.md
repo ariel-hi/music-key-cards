@@ -2,7 +2,7 @@
 
 A small tool for preparing a music lesson or checking a practice note. Choose a major key, a relative minor or the number of sharps or flats. All three selectors address the same set of 15 signatures.
 
-[Open the finder on CopySprig](https://copysprig.com/music-symbols/#key-cards) · [Get the offline HTML file](https://github.com/ariel-hi/music-key-cards/releases/download/v1.1.0/index.html)
+[Try the single-file finder](https://ariel-hi.github.io/music-key-cards/) · [Save the offline HTML file](https://copysprig.com/downloads/key-signatures.html) · [Releases](https://github.com/ariel-hi/music-key-cards/releases)
 
 The same three flats appear in E♭ major and C minor. I’m Ariel from CopySprig. In the practice deck you can try naming both keys before revealing the scales.
 
@@ -44,6 +44,12 @@ The first row follows signature order. The other lines run from tonic to octave.
 ## Practice from memory
 
 Choose **Practice 15 signatures**. If you see three flats, try naming both keys before you press **Reveal answer**. Compare your answer with the two scales. Each round covers all 15 signatures once. Press **Shuffle again** for a different order, or **Back to finder** to restore your original key.
+
+## Take a question to the staff
+
+Choose four flats and follow the link below the card to [see the same signature on CopySprig](https://copysprig.com/music-symbols/#key-4-flats). During practice the link opens [a question like this one](https://copysprig.com/music-symbols/#quiz-4-flats) with the answer hidden. Reveal the answer first if you want the link to open both scales.
+
+The finder works offline. Only following the link requires a connection. I put the mode and signature in the URL fragment so your practice history stays on your device.
 
 ## Run locally
 
