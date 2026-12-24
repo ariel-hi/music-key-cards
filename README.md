@@ -8,6 +8,13 @@ The same three flats appear in E♭ major and C minor. I’m Ariel from CopySpri
 
 ![Two views of the finder. Three flats give E-flat major and C natural minor. The five-sharp practice card reveals B major and G-sharp natural minor.](./key-signatures.jpg)
 
+## Try a card before importing
+
+[Does the sharp reach the bottom space?](https://ariel-hi.github.io/music-key-cards/treble.html#1-sharp-2) I made a silent browser edition of all 45 cards. Choose a signature and try three questions. Each address opens on the question side, so you can send a class the exact card without showing the answer. Save the HTML file to practice offline.
+
+* [Name the two keys with four flats](https://ariel-hi.github.io/music-key-cards/treble.html#4-flats-1)
+* [Try the next note in G major](https://ariel-hi.github.io/music-key-cards/treble.html#1-sharp-3)
+
 ## Practice with sound in Anki
 
 The sharp on the top line also changes the F in the bottom space. I included that lower F in the [45-card Anki deck](https://github.com/ariel-hi/music-key-cards/releases/tag/treble-v1.0.0). Import **treble-practice.apkg** to study offline. Each answer includes audio and an optional link to both scales.
@@ -58,3 +65,5 @@ Save index.html and open it in a browser. All the code and styles are in that si
 Run `node --test test.mjs` with Node.js 20 or later to check all signatures, scale spellings, practice rounds and copy behavior. The tests use no packages.
 
 Made by [CopySprig](https://copysprig.com/music-symbols/) at Edamame Makers with AI assistance. The MIT license covers the files here. CopySprig's separate site and branding are outside this repository.
+
+To rebuild the silent edition, run `python build_treble.py treble-practice.apkg` with Python 3.11+ and the original deck from the release above. The builder checks its digest before reading the images and questions.

@@ -183,3 +183,44 @@ test('links preserve the displayed key or question without including the rest of
   assert.equal(link.href,path+'key-7-sharps');
   assert.match(page,/id="kc-online"[^>]*rel="noreferrer"/);
 });
+
+test('treble edition keeps each of the 45 shared questions separate from its answer',()=>{
+  const html=readFileSync(new URL('./treble.html',import.meta.url),'utf8');
+  const js=html.split('<script>')[1].split('</script>')[0];
+  const nodes={},location={hash:'#1-sharp-2'};
+  const document={getElementById(id){return nodes[id]??={options:[],add(o){this.options.push(o)},focus(){},setAttribute(k,v){this[k]=v}}}};
+  const window={addEventListener(k,fn){this[k]=fn}};
+  const history={replaceState(a,b,h){location.hash=h}};
+  function Option(label,value){this.label=label;this.value=value}
+  const cards=runInNewContext(js+'\ncards',{document,window,location,history,Option});
+  assert.equal(nodes.key.options.length,15);
+  assert.equal(cards.length,45);
+  assert.equal(nodes.result.textContent,'F sharp');
+  const hashes=new Set();
+  for(const c of cards){
+    const hash='#'+c.slug+'-'+c.step;
+    hashes.add(hash);
+    location.hash=hash;
+    window.hashchange();
+    assert.equal(nodes.answer.hidden,true);
+    assert.equal(nodes.staff.alt,c.alt);
+    assert.match(nodes.staff.src,/^data:image\/png;base64,iVBOR/);
+    nodes.flip.onclick();
+    assert.equal(nodes.answer.hidden,false);
+    assert.equal(nodes.result.textContent,c.answer);
+    assert.equal(nodes.scales.href,'https://copysprig.com/music-symbols/#key-'+c.slug);
+    assert.equal(location.hash,hash);
+    nodes.next.onclick();
+    assert.equal(nodes.answer.hidden,true);
+    nodes.prev.onclick();
+    assert.equal(location.hash,hash);
+  }
+  assert.equal(hashes.size,45);
+  nodes.next.onclick();
+  assert.equal(location.hash,'#1-sharp-1');
+  location.hash='#unknown';
+  window.hashchange();
+  assert.equal(location.hash,'#1-sharp-1');
+  assert.equal(nodes.answer.hidden,true);
+  assert.doesNotMatch(html,/<audio|<video|<script src|\[sound:/);
+});

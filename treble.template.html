@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Treble practice · 45 flashcards from CopySprig</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2ebff;color:#27133f;font:1rem/1.45 system-ui,sans-serif}
+main{width:min(94%,36rem);margin:clamp(12px,4vh,38px) auto}
+header,.bar,nav{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{margin:0 3px 12px}
+header strong{font-size:1.15rem;letter-spacing:-.03em}
+header span{color:#6032ac}
+a{color:#542296;text-underline-offset:3px;font-weight:650}
+article{padding:clamp(12px,3vw,24px);background:white;border:2px solid;border-radius:24px;box-shadow:4px 5px}
+button,select{font:inherit;color:inherit;font-weight:700;border:2px solid;border-radius:12px;background:#fff;min-height:45px;padding:6px 12px;cursor:pointer}
+select{background:#e9ddff;max-width:100%}
+button{box-shadow:2px 3px}
+button:active{box-shadow:none}
+button:hover{background:#ffe1ef}
+:focus-visible{outline:3px solid #6428ce;outline-offset:4px}
+.bar{font-weight:700;margin-bottom:8px}
+#number{background:#ffd2e8;border-radius:18px;padding:5px 12px;font-size:.9rem}
+img{display:block;width:100%;max-width:440px;margin:0 auto}
+h1{font-size:clamp(1.12rem,4vw,1.4rem);line-height:1.25;text-align:center;margin:10px auto 16px;max-width:28rem}
+#flip{background:#d9ff65;width:100%}
+#flip:hover{background:#c1f430}
+#answer{text-align:center;background:#f2ebff;border-radius:12px;padding:10px;margin-bottom:12px}
+#answer strong{display:block;font-size:1.32rem}
+#answer p{margin:4px 0}
+nav{margin-top:14px}
+nav button{flex:1}
+#next{background:#ffb69f}
+section{padding:4px 5px;font-size:.95rem}
+section p{margin:14px 0}
+small{display:block;color:#584c66}
+@media(max-width:380px){
+ select{font-size:.9rem;padding-inline:5px}
+ #number{font-size:.8rem;padding-inline:7px}
+ .bar{gap:5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Treble practice <span>✦</span></strong><a href="https://copysprig.com/key-signature-game/" rel="noreferrer">Daily game</a></header>
+<article>
+<div class="bar"><select id="key" aria-label="Key signature"></select><span id="number"></span></div>
+<img id="staff" alt="">
+<h1 id="prompt" tabindex="-1">Name the keys, then read two notes</h1>
+<noscript>Enable JavaScript for the cards, or download the Anki deck below.</noscript>
+<div id="answer" hidden><strong id="result"></strong><p id="why"></p><a id="scales" rel="noreferrer">See both scales on CopySprig</a></div>
+<button id="flip" aria-controls="answer" aria-expanded="false">Show answer</button>
+<nav aria-label="Cards"><button id="prev">Previous</button><button id="next">Next card</button></nav>
+</article>
+<section>
+<p>Each signature has three cards. I’m Ariel from CopySprig. I’d start with one sharp and ask whether it changes a note in a different octave.</p>
+<p>Share this page’s address to open the same question with its answer hidden. No score or sign-in.</p>
+<p><a href="https://copysprig.com/downloads/treble-practice.apkg" rel="noreferrer">Get all 45 cards for Anki</a> (1.7 MB). The browser cards are silent. The Anki deck includes sound.</p>
+<small>Staff images from the CopySprig deck, typeset in Bravura by Steinberg. Made with AI assistance.</small>
+</section>
+</main>
+<script>
+const cards=CARDS_JSON;
+const el=id=>document.getElementById(id);
+const key=el('key'),flip=el('flip'),answer=el('answer');
+for(const c of cards.filter(c=>c.step===1)){
+  key.add(new Option(c.slug==='none'?'No sharps or flats':c.slug.replace('-',' '),c.slug));
+}
+let index;
+function reveal(on){
+  answer.hidden=!on;
+  flip.setAttribute('aria-expanded',String(on));
+  flip.textContent=on?'Hide answer':'Show answer';
+  if(on)el('result').focus({preventScroll:true});
+}
+function show(n,focus=false){
+  index=(n+cards.length)%cards.length;
+  const c=cards[index];
+  key.value=c.slug;
+  el('number').textContent='Card '+c.step+' of 3';
+  el('prompt').textContent=c.q;
+  el('staff').src=c.image;
+  el('staff').alt=c.alt;
+  el('result').textContent=c.answer;
+  el('why').textContent=c.why;
+  el('scales').href='https://copysprig.com/music-symbols/#key-'+c.slug;
+  el('next').textContent=c.step===3?'Next key':'Next card';
+  reveal(false);
+  const hash='#'+c.slug+'-'+c.step;
+  if(location.hash!==hash)history.replaceState(null,'',hash);
+  if(focus)el('prompt').focus();
+}
+function openCard(){
+  const n=cards.findIndex(c=>'#'+c.slug+'-'+c.step===location.hash);
+  show(n<0?0:n);
+}
+el('result').tabIndex=-1;
+el('result').setAttribute('aria-describedby','why');
+el('prompt').setAttribute('aria-describedby','staff');
+key.onchange=()=>show(cards.findIndex(c=>c.slug===key.value));
+flip.onclick=()=>reveal(answer.hidden);
+el('prev').onclick=()=>show(index-1,true);
+el('next').onclick=()=>show(index+1,true);
+window.addEventListener('hashchange',openCard);
+openCard();
+</script>
+</body>
+</html>
