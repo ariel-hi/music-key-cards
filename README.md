@@ -8,6 +8,12 @@ The same three flats appear in E♭ major and C minor. I’m Ariel from CopySpri
 
 ![Two views of the finder. Three flats give E-flat major and C natural minor. The five-sharp practice card reveals B major and G-sharp natural minor.](./key-signatures.jpg)
 
+## One wrong note
+
+A flute, a B♭ clarinet and an E♭ alto sax are playing concert B♭ major. The flute player reads A and the clarinet player reads B. Should the sax player read F or F♯?
+
+I made [three printable warm-ups](https://ariel-hi.github.io/music-key-cards/one-wrong-note.pdf) for band rehearsals. Print just the first page for players. The second page gives the corrections, the pitches you’ll hear and a link to each written scale. The [editable text edition](./one-wrong-note.md) includes the answers in words.
+
 ## Try a card before importing
 
 [Does the sharp reach the bottom space?](https://ariel-hi.github.io/music-key-cards/treble.html#1-sharp-2) I made a silent browser edition of all 45 cards. Choose a signature and try three questions. Each address opens on the question side, so you can send a class the exact card without showing the answer. Save the HTML file to practice offline.
